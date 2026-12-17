@@ -13,10 +13,13 @@ Inspect the entire assigned diff and affected behavior using the supplied implem
 Do not delegate further or load the full-review workflow. PR feedback collection and formal
 review ledgers are outside this skill's scope. The orchestrator owns acceptance.
 
-First ask what can be removed while preserving the requested behavior and established contracts.
-Check whether deletion, existing repository code, standard-library or platform functionality can
-replace an addition. Verify suitability before proposing a replacement. Do not trade correctness,
-readability, security, or required verification for fewer lines, or expand into unrelated cleanup.
+If Necessity checks are missing, read that section of `CODING_STANDARDS.md` from the
+root named by the adjacent `.agentic-engineering-skill-source` marker or two levels
+above the resolved skill directory. Preserve project rules and disclose missing checks.
+
+Apply the standards' Necessity checks to the assigned diff. Verify the evidence for
+retaining custom behavior and compare plausible alternatives without editing the worktree.
+Treat demonstrated maintenance costs as actionable even when automated checks pass.
 
 Every addition needs a present requirement or established affected contract. Speculative reuse
 and existing behavior alone do not justify abstractions or compatibility layers. Check supported
@@ -37,6 +40,5 @@ Identify the review as self-review or independent review. Return actionable find
 location, evidence, consequence, and a scoped remedy. For excess
 scope, identify what to remove or reuse and why required behavior remains satisfied. Combine
 related findings and discard unsupported speculation. Keep each finding as short as the evidence
-allows. State any unresolved questions or coverage gaps. If none, say no issues were found and
-briefly identify the reviewed scope and verification used. No separate checklist or acceptance
-ceremony is required; incomplete coverage is not a pass.
+allows. State unresolved questions, incomplete necessity checks and other coverage gaps.
+Name the scope and evidence used. Do not report a clean review with incomplete coverage.

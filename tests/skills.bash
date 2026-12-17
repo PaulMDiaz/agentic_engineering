@@ -4,6 +4,34 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 . "$ROOT_DIR/tests/helpers/assert.sh"
 
+test_portable_content() {
+  local term
+  while IFS= read -r term; do
+    term=${term%$'\r'}
+    [[ -n "$term" ]] || continue
+    if git -C "$ROOT_DIR" grep -ilF -e "$term" --; then
+      fail 'tracked content contains an excluded term'
+    else
+      [[ $? == 1 ]] || fail 'could not scan tracked content'
+    fi
+  done <<< "${PORTABILITY_EXCLUSIONS:-}"
+}
+
+test_portability_line_endings() (
+  ROOT_DIR="$(mktemp -d)"
+  track_temp_dir "$ROOT_DIR"
+  trap cleanup_temp_dirs EXIT
+  git init -q "$ROOT_DIR"
+  printf 'example.invalid\n' > "$ROOT_DIR/notes.md"
+  git -C "$ROOT_DIR" add notes.md
+
+  PORTABILITY_EXCLUSIONS=$'\r\n example.invalid \r\n' test_portable_content
+  if output="$(PORTABILITY_EXCLUSIONS=$'absent\r\nEXAMPLE.INVALID\r\n' test_portable_content 2>&1)"; then
+    fail 'CRLF exclusions missed a tracked term'
+  fi
+  assert_contains "$output" 'notes.md' 'the scan should identify the matching file'
+)
+
 test_public_skill_inventory_is_complete() {
   for skill_dir in "$ROOT_DIR"/skills/*; do
     [ -d "$skill_dir" ] || continue
@@ -278,7 +306,15 @@ test_agent_review_requires_validated_synthesis() {
   assert_file_contains \
     "$agent_review" \
     'provide its **Implementation location**' \
-    'inline review should require an implementation location without a PR anchor'
+    'local findings should identify the implementation without a GitHub anchor'
+  assert_file_contains \
+    "$agent_review" \
+    'PR-ready Markdown' \
+    'branch and PR reviews should use the same comment format by default'
+  assert_file_contains \
+    "$agent_review" \
+    'Post only findings the user explicitly authorizes' \
+    'a review request alone must not authorize publication'
   assert_file_contains \
     "$agent_review" \
     'refresh the existing human feedback' \
@@ -299,6 +335,24 @@ test_agent_review_requires_validated_synthesis() {
     "$agent_review" \
     'duplicate use across the changed files and direct callers' \
     'agent review should check string literals for local duplication'
+}
+
+test_github_posting_attribution() {
+  local standards="$ROOT_DIR/CODING_STANDARDS.md"
+  local skill posting
+  assert_file_contains "$standards" '<model> posting on behalf of @<login>' \
+    'GitHub posts must identify the agent and represented user across workflows'
+  assert_file_contains "$standards" 'each comment and reply' \
+    'a single review disclosure must not cover a batch of comments or replies'
+  assert_file_contains "$standards" 'approvals and requests for changes' \
+    'review decisions need a disclosure even without other review text'
+  for skill in agent-review pr-review-triage; do
+    posting="$(awk -v RS='' '/GitHub posting/ { print; exit }' "$ROOT_DIR/skills/$skill/SKILL.md")"
+    assert_contains "$posting" '.agentic-engineering-skill-source' \
+      "$skill should locate shared posting policy in a skills-only mirror"
+    assert_contains "$posting" 'withhold publication' \
+      "$skill should keep drafts private when attribution rules are unavailable"
+  done
 }
 
 test_init_second_brain_adopts_existing_knowledge() {
@@ -395,6 +449,8 @@ test_unslop_is_default_shared_guidance() {
     'unslop should preserve exact source material'
 }
 
+test_portable_content
+test_portability_line_endings
 test_public_skill_inventory_is_complete
 test_second_brain_audit_contract_is_integrated
 test_second_brain_loading_reuses_current_context
@@ -403,6 +459,7 @@ test_second_brain_primary_guidance_contract_is_integrated
 test_repository_and_installed_agents_guidance_are_separate
 test_skill_ownership_guidance_matches_sync_behavior
 test_agent_review_requires_validated_synthesis
+test_github_posting_attribution
 test_init_second_brain_adopts_existing_knowledge
 test_agentic_conventions_follow_source_contract
 test_conventional_commit_guidance_allows_custom_types

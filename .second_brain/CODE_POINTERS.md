@@ -17,10 +17,11 @@
 | What | Where |
 | --- | --- |
 | Delegation, model defaults, and visible launch settings | `AGENTS.local.md` |
+| Necessity checks and verification gaps | `CODING_STANDARDS.md:L98` |
 | Increment planning and acceptance gates | `skills/implement/SKILL.md` |
-| Human-facing PR review and evidence gates | `skills/agent-review/SKILL.md` |
+| Human-facing PR review and evidence gates | `skills/agent-review/SKILL.md`, `skills/agent-review/FINDINGS.md` |
 | Bounded implementation review for orchestrators | `skills/auto-review/SKILL.md` |
-| Test authoring and audit workflow | `skills/test-audit/SKILL.md` |
+| Test authoring and audit workflow | `skills/test-audit/SKILL.md`, `skills/test-audit/QUALITY.md` |
 | Subsystem test-audit campaigns | `skills/test-audit/CAMPAIGN.md` |
 | Subagent context choice and tool compatibility | `CODING_STANDARDS.md:L57` |
 | Reusable review-feedback checklists | `skills/pr-review-triage/SKILL.md` |

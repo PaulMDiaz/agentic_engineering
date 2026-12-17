@@ -74,10 +74,15 @@ test_default_install_syncs_skills_without_guidance() {
   assert_exists \
     "$home_dir/.codex/skills/implement/SKILL.md" \
     "install should mirror Codex skills"
-  assert_file_contains \
-    "$home_dir/.codex/skills/implement/.agentic-engineering-skill-source" \
-    "$repo_dir" \
-    "install should mark Codex skill mirrors"
+  for reference in agent-review/FINDINGS.md check-ci/EXAMPLES.md test-audit/QUALITY.md; do
+    assert_exists "$home_dir/.codex/skills/$reference" "install should mirror $reference"
+  done
+  for skill in implement auto-review agent-review pr-review-triage test-audit; do
+    assert_file_contains \
+      "$home_dir/.codex/skills/$skill/.agentic-engineering-skill-source" \
+      "$repo_dir" \
+      "skills-only installs should resolve shared guidance for $skill"
+  done
   assert_symlink_target \
     "$home_dir/.claude/skills/implement" \
     "$repo_dir/skills/implement" \

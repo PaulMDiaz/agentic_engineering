@@ -145,12 +145,10 @@ artifacts, agent attribution, progress or review narratives, and repeated explan
 of appending an essay. Preserve evidence and consequential trade-offs; length alone is not a
 reason to delete useful knowledge.
 
-If the user asked you to commit the second-brain updates, stage the `.second_brain/` files and
-commit directly:
-```bash
-git add .second_brain/
-git commit -m "docs(second-brain): 📝 update <brief summary>"
-```
+Commit only when requested. Inspect status, staged and unstaged diffs, and new files.
+Stage only task-owned changes by explicit path. Isolate unrelated hunks and preserve
+pre-existing staging. Verify the complete staged diff before committing. If unrelated
+changes would be included, leave them intact and resolve the scope before committing.
 
 ### Step 5: Summary
 

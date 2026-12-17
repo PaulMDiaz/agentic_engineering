@@ -1,44 +1,32 @@
 ---
 name: agent-review
-description: "Review code for bugs, inconsistencies, duplication, and refactoring opportunities. Use when: (1) asked to review a PR or branch, (2) asked to check a diff before merging, (3) asked to do a code review. Default behavior is to diff the current branch against main and review the changes. Can also review a specific GitHub PR by number or URL."
+description: Review a branch, diff, or GitHub PR and draft PR-ready comments. Use auto-review for bounded implementation checks.
 ---
 
 # Agent review
 
-Review a PR, branch, or requested diff for a human reader. Report verified, deduplicated findings
-directly. This skill does not create files, apply fixes, or post GitHub comments. For bounded
-implementation reviews assigned by an orchestrator, use `auto-review` instead.
+Draft PR-ready Markdown for every validated finding, including local reviews. Review
+read-only by default. Do not create files, apply fixes, or publish as part of assessment.
+For bounded implementation reviews, use `auto-review`.
 
 ## Full-review workflow
 
-1. Read `CODING_STANDARDS.md` from the project root (or `@CODING_STANDARDS.md` if referenced in `CLAUDE.md`). If it is not found, reuse current relevant `.second_brain/CONVENTIONS.md` context or read it when missing. These are the project's rules — enforce them.
+1. Resolve coding standards through applicable project instructions or the project root.
+   Reuse current guidance. If unavailable, use relevant `.second_brain/CONVENTIONS.md` sections.
 2. If `.second_brain/ARCHITECTURE.md` exists and its relevant context is not already loaded and current in this task, read it. Use it to verify that the diff is consistent with the documented architecture — flag changes that alter system shape without updating the doc.
-3. Resolve the review target and collect the full diff and matching commit range (see Usage Variants below). Read both in full before classifying findings.
-4. In PR-comment mode, resolve an open PR when available. Load its metadata, base and head refs, changed files, and review state. Collect existing human inline comments, issue-level comments, review summaries, and review-thread resolution or outdated state when available. Track bots as informational only unless the user asks otherwise. If no PR resolves or feedback access is unavailable, say that feedback could not be collected; do not claim deduplication. Use the collection patterns in `pr-review-triage` as a reference, but keep this skill read-only and report findings directly.
+3. Resolve the requested diff and matching commits. For a PR, use its actual base and head.
+   For a branch, look for an open PR matching the repository, head and requested base.
+   Keep an explicitly requested local range intact. Read the full diff and commit range.
+4. For a matching PR, collect feedback using [FINDINGS.md](FINDINGS.md). If no PR resolves
+   or feedback could not be collected, disclose that and do not claim deduplication.
 5. Review against the applicable coding standards resolved in step 1 and the criteria below. Perform a string-contract audit for newly added or changed string literals. Check documentation freshness. If `.second_brain/CODE_POINTERS.md` exists, load it only if its relevant context is not already current in this task, then cross-reference it against the diff.
 6. For a dependency addition, upgrade, or wrapper, inspect the exact lock-resolved implementation and its tests before inferring its contract. Without a lockfile, use installed metadata, then vendored source; otherwise mark the dependency contract unverified. If a sibling repository is available, inspect the matching release tag or commit. Separate dependency-owned semantics from adapter-owned conversion, keyword or unit mapping, and workflow behavior.
 7. Record every possible concern in the parent-owned candidate ledger. Do not report a candidate until it passes the validation gate.
-8. Use subagents only for focused evidence lanes such as runtime correctness, schema/provider behavior, or tests, documentation, and dependencies. Record expected lanes before launching them and do not ask several subagents to perform the whole review. Require structured candidate evidence from each subagent, independently verify it in the parent review, and wait for every expected lane or explicitly reassign a stalled lane and wait for its replacement before final synthesis.
-9. Immediately before synthesis in PR-comment mode, refresh the existing human feedback. Merge or reference a matching existing thread instead of duplicating its concern.
+8. Follow the applicable reviewer eligibility and context rules. If delegating, assign only bounded
+   evidence gathering to subagents. Record the expected assignments before launch and follow the
+   Subagent Evidence Contract below.
+9. For a matching PR, refresh the existing human feedback immediately before synthesis. Merge or reference a matching existing thread instead of duplicating its concern.
 10. Deduplicate the validated ledger, settle finding type and severity, assign numbers once, and pass the final-delivery gate before sending one consolidated result.
-
-### PR Context and Feedback Collection
-
-When an open PR can be resolved, use GitHub tooling to inspect it before drafting
-PR-ready findings:
-
-```bash
-gh pr view <PR_NUMBER> --json number,title,state,isDraft,baseRefName,headRefName,files,reviews,comments,reviewDecision
-gh api repos/<OWNER>/<REPO>/pulls/<PR_NUMBER>/comments --paginate
-gh api repos/<OWNER>/<REPO>/issues/<PR_NUMBER>/comments --paginate
-gh api graphql -f owner=<OWNER> -f name=<REPO> -F number=<PR_NUMBER> -f query='<reviewThreads query>'
-```
-
-Preserve each human comment's author, URL, summary, location, thread state, and whether it
-already covers a candidate. If review-thread state is unavailable, say so rather than
-claiming that a thread is unresolved or current. If the PR itself or its feedback cannot be
-resolved, state that limitation in the final summary and do not mark candidates as
-deduplicated against human feedback.
 
 ### Candidate-Finding Validation Gate
 
@@ -50,10 +38,10 @@ Maintain one parent-owned ledger while reviewing. Each candidate must record and
 | Diff provenance | `introduced by this diff`, `exposed by this diff`, `pre-existing and unrelated`, or `uncertain` |
 | Contract owner | This repository, a dependency, or a consuming system |
 | Existing coverage | Which layer tests the behavior and what failure remains uncovered |
-| Existing feedback | Matching reviewer thread, or confirmation that none was found |
-| Finding type | Confirmed defect, conditional defect, design decision, clarification, future work, or informational |
+| Existing feedback | Matching reviewer thread, verified absence, or disclosure that feedback was unavailable or outside scope |
+| Finding type | One of the types defined under Finding types and severity |
 | Severity | Assigned only after evidence and impact are established |
-| Comment anchor | A changed, commentable diff line in PR-comment mode |
+| Comment anchor | A verified changed PR line when available. Otherwise omit the anchor. |
 | Implementation location | Fix location, recorded separately when it is unchanged code |
 | Fix safety | Affected callers, defaults, configurations, compatibility, and likely regressions |
 | String-contract audit | Classification and duplicate-search evidence for each new or changed behavior-bearing string literal |
@@ -65,12 +53,7 @@ clarification, future work, or informational, and do not assign them defect seve
 findings introduced or demonstrably exposed by the diff are PR findings. Put unrelated
 pre-existing debt in the separate follow-up section.
 
-### PR-Comment Anchors and Fix Safety
-
-In PR-comment mode, verify that each comment anchor is a changed line GitHub can accept.
-When the implementation location is unchanged, anchor the comment to the changed line that
-introduces or exposes the behavior and explicitly name the separate implementation location.
-Never present an unchanged line as an inline-comment anchor.
+### Fix safety
 
 Before suggesting a concrete fix, inspect affected call sites, configured defaults, custom
 overrides, fallback paths, and compatibility implications. Prefer a scoped PR fix when a
@@ -97,10 +80,8 @@ parent ledger before numbering.
 
 ## Usage Variants
 
-**Current branch vs main (default):**
-```bash
-git --no-pager diff main
-```
+For local reviews, use the matching PR base or the repository’s documented integration
+branch unless the user specifies a range. Confirm the base if it remains ambiguous.
 
 **Specific branches:**
 ```bash
@@ -118,72 +99,28 @@ gh pr diff <PR_NUMBER>
 
 ## Output Format
 
-Use **inline** output by default, or **PR comments** when the user requests findings for
-GitHub or copy-paste format.
+Use [FINDINGS.md](FINDINGS.md) for each numbered, independently copyable comment.
+Order findings by severity within each section. With no verified PR anchor, omit the
+anchor and provide its **Implementation location** as a file and line range instead.
+Keep follow-up observations and the review summary separate from publishable comments.
 
-### Inline mode (default)
+### Posting approved comments
 
-Report one contiguous, severity-ordered list only after final synthesis. For each finding,
-provide its **Implementation location**:
+Post only findings the user explicitly authorizes, including a selection by number or
+an explicit request for all findings. Keep the original numbers. A request for PR-ready
+formatting alone grants no posting permission. Do not approve, request changes, resolve
+threads, or publish the summary as part of posting comments.
 
-```
-### 1. [SEVERITY] [FINDING TYPE] Short title
+Before posting, verify the intended open PR, current head, changed-line anchors and
+existing feedback again. Revalidate each selected finding against the current diff.
+Skip duplicates and report stale, unverified or unanchored findings
+instead of moving them to a different location or posting a general comment.
 
-**What:** Clear description of what is wrong.
-**Evidence:** Execution path, contract, or reproduction.
-**Provenance:** Introduced by this diff / exposed by this diff.
-**Why:** Why this is problematic.
-**Fix:** Concrete suggestion (not vague advice).
-**Implementation location:** `path/to/file:L<start>-L<end>`
-**Condition:** Only when the concern depends on an unresolved decision.
-```
-
-### PR comment mode
-
-When the user wants findings for GitHub PR comments, output each finding as a
-self-contained markdown block that can be copy-pasted directly into a GitHub review
-comment. Every **Comment anchor** must be a verified changed, commentable diff line.
-Each finding should be its own code-fence-free block:
-
-```
-**1. [SEVERITY] [FINDING TYPE] Short title**
-
-**Comment anchor:** `path/to/file:L<changed-start>-L<changed-end>`
-**Implementation location:** `path/to/file:L<start>-L<end>` (when different)
-
-**What:** Clear description of what is wrong.
-
-**Evidence:** Execution path, contract, or reproduction.
-
-**Provenance:** Introduced by this diff / exposed by this diff.
-
-**Why:** Why this is problematic — incorrect behavior, violated contract, hidden assumption, etc.
-
-**Consequences of not fixing:** What breaks, degrades, or silently misbehaves if left unresolved.
-
-**Condition:** Include only for conditional defects or design-dependent concerns.
-
-**Suggested fix:**
-- Option A: description
-- Option B: description
-
-<details>
-<summary>Example fix</summary>
-
-```python
-# validated, repository-consistent code when appropriate
-```
-
-</details>
-```
-
-Separate each finding with `---` so the user can copy individual blocks.
-
-Include a minimal, repository-consistent snippet only for a confirmed medium- or
-high-severity implementation defect when the fix, imports, conventions, and blast radius
-have been validated. Use corrected text for straightforward documentation findings. Do not
-include implementation snippets for unresolved design decisions. Label illustrative logic
-or pseudocode as non-production-ready.
+Apply the GitHub posting rules in Agentic Engineering's `CODING_STANDARDS.md` to each authorized
+comment. If not loaded, locate the Agentic Engineering root via the mirror's `.agentic-engineering-skill-source`
+or two levels above the resolved skill directory. If unavailable, withhold publication
+and report the missing policy.
+Return links to posted comments and identify any skipped or failed items.
 
 ### Finding types and severity
 
@@ -192,6 +129,7 @@ or pseudocode as non-production-ready.
 - **Design decision** — A product or architecture choice must be resolved before judging behavior.
 - **Clarification** — Missing context prevents a reliable conclusion.
 - **Future work** — Valuable but intentionally outside the reviewed change.
+- **Maintainability** — Avoidable complexity or duplication with a verified simpler alternative.
 - **Informational** — Useful context that needs no action.
 
 - `[HIGH]` — Bug, data loss risk, silent failure, security issue, blocks operation
@@ -204,20 +142,20 @@ clearer:
 - Blocking confirmed defects
 - Other confirmed defects
 - Decisions or clarifications needed
-- Non-blocking improvements
+- Maintainability and other non-blocking improvements
 - Pre-existing/follow-up observations
 
 End with a **Summary** generated from the final ledger: total findings by severity and
-type, overall quality assessment, and merge readiness. If there are no findings, explicitly say
-so and still include the Summary section. Do not infer merge readiness from an empty findings
-list alone.
+type, overall quality assessment, and merge readiness. Name any incomplete necessity checks
+or unexamined warnings and limit conclusions to verified coverage. If no findings were
+confirmed, say so in the summary. An empty list alone does not establish merge readiness.
 
 ### Final-Delivery Gate
 
 Do not send the review until all of the following are true:
 
 - The full diff and matching commit range have been reviewed.
-- Existing PR feedback was collected and refreshed when PR-comment mode resolved an open PR.
+- Matching PR feedback was refreshed or collection limits were disclosed.
 - Every expected review lane completed, or a stalled lane was explicitly reassigned and its
   replacement completed or its missing coverage completed. No unfinished lane is silently
   treated as coverage.
@@ -274,8 +212,9 @@ Check the diff against those applicable coding standards. Common violations to w
   - Source-specific rules must live in explicit configuration, not generic workflow code.
   Search the changed files and their direct callers for duplicate literals before classifying a value as local.
 
-If neither `CODING_STANDARDS.md` nor relevant fallback conventions are available, skip
-standards-specific checks. Do not invent repository rules.
+If Necessity checks are missing, read that section of `CODING_STANDARDS.md` from the
+root named by the adjacent `.agentic-engineering-skill-source` marker or two levels
+above the resolved skill directory. Preserve project rules and disclose missing checks.
 
 ### Security
 - Secrets or credentials in code (not env vars)
@@ -297,8 +236,10 @@ standards-specific checks. Do not invent repository rules.
 - Startup failures that don't surface clearly
 
 ### Code Duplication & Refactoring Opportunities
-Suggest a refactor only when it fits the current contracts or acceptance criteria and addresses
-demonstrated complexity. Do not propose speculative abstractions.
+Independently apply the standards' Necessity checks to the diff. Report demonstrated
+maintenance costs as findings even when tests, lint and type checks pass. Show what
+can be removed or reused and the evidence that behavior survives. Keep comparisons
+read-only and avoid speculative abstractions.
 
 - Repeated logic that could be a shared function when reuse fits the current contracts
 - Inline constants that should be named for a current behavior-bearing contract

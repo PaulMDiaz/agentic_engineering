@@ -75,7 +75,6 @@ Satisfy these standards with the smallest clear change. They do not authorize un
 modernization, parallel representations, or speculative abstractions.
 
 - Read related files and understand the codebase before suggesting changes.
-- Check whether the codebase already solves the problem before writing new logic; reuse or extend it instead of creating a parallel implementation.
 - Do not import underscored/private helpers across module boundaries. First consider an existing public interface or keeping the caller within the defining module. Promote a helper to a shared internal API only when sharing is necessary for the task.
 - Name domain states, modes, and repeated behavior-bearing values using the smallest appropriate existing constant, enum, or literal type. Keep external API and schema keys at their use site when clearer. Do not introduce configuration or a constants module for a single local value without a concrete need.
 - Respect existing code style and patterns.
@@ -96,73 +95,31 @@ modernization, parallel representations, or speculative abstractions.
 - Before committing or handing off: run the most relevant validation for the change (lint/typecheck/tests/build). Run the full gate for broad, risky, or pre-merge work. If validation cannot run, say exactly why.
 - Reuse passing validation evidence only while the relevant code, configuration, and environment remain unchanged. Rerun checks affected by new changes, failures, unresolved concerns, or an explicit fresh-check request; always preserve required checks.
 
+### Necessity checks
+
+During implementation and review, compare new schemas (including generated ones) with
+existing models. Can they inherit validation and override only the differences?
+Compare each wrapper with a direct call. For custom conversions and defensive copies,
+trace where values are serialized, copied and protected from mutation. Check repository
+APIs and exact locked or installed dependency behavior, including options that bypass defaults.
+
+When reuse or deletion looks viable, compare the simplest alternative on representative
+inputs. Use caller and contract evidence when decisive. Otherwise run a focused
+experiment. Check output format, failure cases and state isolation against the
+contract. If a direct replacement falls short, test whether the existing API can
+handle the common case while custom code covers only the missing guarantees.
+
+During verification and review, inspect each relevant new CI or static-analysis finding,
+including annotations on passing checks. If evidence is unavailable, identify the
+unchecked behavior or warnings and qualify the conclusion.
+
 ## Test quality
 
-Before adding or changing a test, identify the behavior it protects, a plausible defect it
-would catch, and the gap in existing coverage. Missing answers block keeping the test.
-Test through the boundary that owns the behavior; another layer needs a distinct failure
-mode. Extend an existing case or fixture where it covers the requirement without duplication.
-If a test needs a production export, switch, wrapper, or injection hook with no production
-purpose, move the test to the real boundary instead of adding that access path.
-
-For a bug regression, run the test against the pre-fix behavior and confirm it fails for the
-intended reason, then confirm it passes with the fix. An unrelated setup failure does not
-count. If either run is blocked, report verification as incomplete and identify the blocker;
-do not present a passing post-fix run alone as proof of the regression.
-
-Check for these low-value patterns while authoring and reviewing:
-
-- Execution with no meaningful check of the result, including assertions that always pass.
-- Comparing a value to itself or merely checking that a copied value stayed identical.
-- Duplicating fixture contents, manifests, inventories, or export lists as expected values.
-- Grepping source, imports, or exact strings without an independent requirement for that structure.
-- Testing private predicates or internal call arguments already exercised by behavior tests.
-- Repeated cases that detect the same failure already covered elsewhere.
-- Replaying a shared helper's tests inside each provider without a provider-specific risk.
-- Tests maintained only to exercise test-only exports, globals, or wrappers.
-- Production paths kept alive solely by test callers, with no required production behavior.
-- Computing expected output with the helper or renderer being tested.
-- Mocks performing the operation whose correctness is asserted, or one mock erasing meaningful
-  differences between separate APIs.
-- Fixtures prearranging receipts, admission decisions, or callback order the production owner
-  must generate; checking persistence in a store the exercised path never writes.
-- Checking a capability flag's declared value without exercising the behavior it promises.
-- Negative cases passing because a different guard rejects the input or the intended path is
-  unreachable.
-- Test names and fixtures claiming a scenario that the inputs and assertions do not exercise.
-
-For example, stubbing a save operation to return success and checking that return value
-does not verify persistence. Read through the owning operation and check the resulting state.
-A denied-request test must reach the intended permission check; malformed input rejected
-earlier proves a different behavior.
-
-For new or changed tests, a matching pattern fails the authoring gate unless the test
-independently protects a named contract. Rewrite or omit it before acceptance. Assertions
-that fail under a behavior-preserving refactor need that same contract justification.
-For existing tests under audit, a match requires evidence before removal.
-
-Retain independent protection for APIs, SDKs, protocols, configuration, migrations, storage,
-security, platforms, defaults, exact prompt content, generated cross-language output,
-packaging, releases, and architecture. Preserve credible regressions and observable ordering.
-Source inspection can be the cheapest independent guard when it detects a contract change
-while surviving identifier-only renaming. Name that contract and the failure it detects;
-calling a test "structural" or "compatibility" does not by itself justify retention.
-Test length, runtime, and mock count are not deletion criteria. Existing dependency injection
-and test helpers are not defects merely because tests use them.
-
-Rewrite a weak test when its intended behavior needs coverage. Remove or consolidate a test
-only when inspection establishes that it adds no distinct protection. Before recommending
-removal, read the complete test, its production owner, entry points, callers, callees, sibling
-implementations, overlapping tests, CI selection, and relevant history. Inspect dependency
-source or types when the claim relies on dependency behavior. Identify the remaining test
-that catches the same failure, or explain why the asserted behavior needs no protection.
-Check production callers before proposing removal of supporting code. Missing evidence
-blocks deletion; retain the candidate and state what remains unverified.
-
-Reviews must name the test and location, explain what it actually proves, and recommend
-removal, consolidation, or a specific rewrite with evidence. Scope these checks to changed
-tests and coverage affected by production changes. Keep unrelated cleanup as a follow-up;
-broader audits require their own scope. Read-only review does not authorize edits.
+Before writing, changing, reviewing, auditing, or removing tests, or assessing coverage
+affected by production changes, read and apply the [required checklist](skills/test-audit/QUALITY.md)
+relative to this standards file. Reuse it while current. If unavailable, report incomplete
+verification and do not approve or remove tests. Regression proof requires the intended
+failure before the fix and a pass afterward. Preserve independent coverage.
 
 ## Review
 
@@ -176,8 +133,10 @@ these consequences rather than assuming them. Honor stricter user or repository 
 
 For ordinary implementation, the author can run `auto-review`; small, reversible edits may
 finish with focused validation. When independence is required, use a reviewer who did not author
-the change. Reuse an eligible existing agent before launching another: the orchestrator can
-review a worker's change if it did not author it. Planning or supplying requirements alone does
+the change. Reuse a non-author only when their context is fresh for this change.
+Otherwise start a reviewer without conversation history. Supply the requirements, diff,
+relevant guidance and validation results. Withhold the author's reasoning and conclusions
+until the reviewer forms an independent assessment. Planning or supplying requirements alone does
 not make it the author. Do not require both self-review and independent review of the same change.
 
 If required independent review is unavailable or incomplete, report it as pending rather than
@@ -201,6 +160,25 @@ an agent; review requirements do not override a no-subagents instruction.
 - Never ask for broad permissions when narrow ones suffice.
 - Carry authorization for routine execution steps within the user's stated scope. Ask about unresolved decisions only when they materially affect the result; preserve explicit permission requirements, destructive-action safeguards, and Git boundaries.
 - Continue already-authorized preparation that does not depend on a pending decision or approval; ask necessary clarifying questions promptly and do not perform work dependent on the unresolved choice.
+
+## GitHub posting
+
+For any authorized GitHub post on the user's behalf, with or without a skill, start
+the body with this italic line and a blank line:
+
+`*<model> posting on behalf of @<login>*`
+
+Apply it separately to issue and PR descriptions, discussions, reviews, and each comment and reply,
+including batched submissions. For approvals and requests for changes, include a review
+body even if it contains only the disclosure. Keep titles, commits and unpublished drafts
+unchanged. On edits to agent posts, keep one disclosure. Distinguish additions to
+human-authored text so the agent takes credit only for its contribution.
+
+Use the posting model's verified runtime name or `AI assistant` if unknown. Never infer
+it from preferences or the drafting agent. Verify the represented user's GitHub login
+through the posting account. If missing or ambiguous, confirm whom to credit before
+posting. Never publish placeholders. Attribution grants no permission to publish or
+submit a review decision.
 
 ## Dependencies
 
