@@ -165,7 +165,8 @@ Sources: `AGENTS.md`, `CODING_STANDARDS.md`, `SECOND_BRAIN.md`, `docs/second-bra
   portable guidance, and legacy `BACKLOG.md` content without discarding repository-owned
   knowledge.
 - Read-only work reports audit debt without modifying repository files.
-- Dedicated sync preserves existing worktrees and checks outgoing commits before pushing.
+- Dedicated sync preserves existing worktrees, checks links before comparing or copying
+  knowledge, and checks outgoing commits before pushing.
 - Scoped maintenance uses known task-owned changes and verifies current-state claims in deferred
   work. Source-verified factual corrections take priority while valid decision rationale remains.
 

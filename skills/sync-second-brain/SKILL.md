@@ -42,11 +42,17 @@ location. Keep the original checkout on its current branch throughout.
 
 ## Review and transfer changes
 
-Compare the source and destination knowledge trees before copying. Include ignored files
-in the comparison. For example, when both directories exist, run
+Before comparing or copying, inspect both knowledge trees for symbolic links, including
+the roots, parent directories of selected paths and ignored entries. Do not follow links.
+Stop and report external or ambiguous targets. Compare internal links by their stored
+target text and preserve the links only when they stay inside both trees.
+
+Compare regular files in the source and destination. Include ignored files
+in the comparison. For example, when both directories exist and contain no links, run
 `diff -ru .second_brain "$sync_dir/.second_brain"` (1 means differences, higher means error).
 Check for divergent edits. Create missing destination directories as needed.
-Copy only intended files with `cp -i`. Review destination-only files individually.
+Use `cp -i` only for selected regular files with no symlink in either path.
+Review destination-only files individually.
 Delete only confirmed, authorized removals. Never mirror with `rsync --delete`.
 
 Review the extra checkout's status, diff, and contents of new files. Ignored files may

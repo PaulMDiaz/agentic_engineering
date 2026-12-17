@@ -7,6 +7,7 @@ ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 test_portable_content() {
   local term
   while IFS= read -r term; do
+    term=${term%$'\r'}
     [[ -n "$term" ]] || continue
     if git -C "$ROOT_DIR" grep -ilF -e "$term" --; then
       fail 'tracked content contains an excluded term'
@@ -15,6 +16,21 @@ test_portable_content() {
     fi
   done <<< "${PORTABILITY_EXCLUSIONS:-}"
 }
+
+test_portability_line_endings() (
+  ROOT_DIR="$(mktemp -d)"
+  track_temp_dir "$ROOT_DIR"
+  trap cleanup_temp_dirs EXIT
+  git init -q "$ROOT_DIR"
+  printf 'example.invalid\n' > "$ROOT_DIR/notes.md"
+  git -C "$ROOT_DIR" add notes.md
+
+  PORTABILITY_EXCLUSIONS=$'\r\n example.invalid \r\n' test_portable_content
+  if output="$(PORTABILITY_EXCLUSIONS=$'absent\r\nEXAMPLE.INVALID\r\n' test_portable_content 2>&1)"; then
+    fail 'CRLF exclusions missed a tracked term'
+  fi
+  assert_contains "$output" 'notes.md' 'the scan should identify the matching file'
+)
 
 test_public_skill_inventory_is_complete() {
   for skill_dir in "$ROOT_DIR"/skills/*; do
@@ -323,7 +339,7 @@ test_agent_review_requires_validated_synthesis() {
 
 test_github_posting_attribution() {
   local standards="$ROOT_DIR/CODING_STANDARDS.md"
-  local skill
+  local skill posting
   assert_file_contains "$standards" '<model> posting on behalf of @<login>' \
     'GitHub posts must identify the agent and represented user across workflows'
   assert_file_contains "$standards" 'each comment and reply' \
@@ -331,11 +347,10 @@ test_github_posting_attribution() {
   assert_file_contains "$standards" 'approvals and requests for changes' \
     'review decisions need a disclosure even without other review text'
   for skill in agent-review pr-review-triage; do
-    assert_file_contains "$ROOT_DIR/skills/$skill/SKILL.md" 'GitHub posting' \
-      "$skill should apply the shared posting policy"
-    assert_file_contains "$ROOT_DIR/skills/$skill/SKILL.md" '.agentic-engineering-skill-source' \
-      "$skill should locate shared policy in a skills-only mirror"
-    assert_file_contains "$ROOT_DIR/skills/$skill/SKILL.md" 'withhold publication' \
+    posting="$(awk -v RS='' '/GitHub posting/ { print; exit }' "$ROOT_DIR/skills/$skill/SKILL.md")"
+    assert_contains "$posting" '.agentic-engineering-skill-source' \
+      "$skill should locate shared posting policy in a skills-only mirror"
+    assert_contains "$posting" 'withhold publication' \
       "$skill should keep drafts private when attribution rules are unavailable"
   done
 }
@@ -435,6 +450,7 @@ test_unslop_is_default_shared_guidance() {
 }
 
 test_portable_content
+test_portability_line_endings
 test_public_skill_inventory_is_complete
 test_second_brain_audit_contract_is_integrated
 test_second_brain_loading_reuses_current_context
