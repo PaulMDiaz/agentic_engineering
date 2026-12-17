@@ -301,6 +301,14 @@ test_agent_review_requires_validated_synthesis() {
     'agent review should check string literals for local duplication'
 }
 
+test_github_posting_attribution() {
+  local standards="$ROOT_DIR/CODING_STANDARDS.md"
+  assert_file_contains "$standards" '<model> posting on behalf of @<login>' \
+    'GitHub posts must identify the assistant and represented user'
+  assert_file_contains "$standards" 'each comment and reply' \
+    'a review disclosure cannot cover an entire batch of replies'
+}
+
 test_init_second_brain_adopts_existing_knowledge() {
   init_skill="$ROOT_DIR/skills/init-second-brain/SKILL.md"
 
@@ -403,6 +411,7 @@ test_second_brain_primary_guidance_contract_is_integrated
 test_repository_and_installed_agents_guidance_are_separate
 test_skill_ownership_guidance_matches_sync_behavior
 test_agent_review_requires_validated_synthesis
+test_github_posting_attribution
 test_init_second_brain_adopts_existing_knowledge
 test_agentic_conventions_follow_source_contract
 test_conventional_commit_guidance_allows_custom_types

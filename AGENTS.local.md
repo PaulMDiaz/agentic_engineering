@@ -33,13 +33,18 @@ doing any work. Treat it as mandatory startup context for all tasks.
 - Keep delegated reports concise: conclusions, evidence pointers, uncertainties, and validation
   results. Reuse verified findings instead of repeating the worker's investigation. Delegation
   reduces parent context, not necessarily total token use.
-- Prefer GPT-6 Luna with Max reasoning for delegated implementation and investigation.
-  Respect session model choices. If unavailable, pause delegation and ask the user to choose
-  a supported alternative: a suitable smaller model, lower effort, or direct execution without
-  subagents. Recommend based on available evidence; do not silently substitute. Reuse an
-  already-authorized fallback and continue independent authorized work while awaiting a choice.
-- For a new reviewer launch, use an already-authorized model and effort or ask before launching.
-  Reuse an eligible existing agent under `CODING_STANDARDS.md` rather than launching by default.
+- Respect explicit session choices. These model and reasoning defaults are preauthorized by role.
+  - Primary orchestrator uses GPT-6.3 Astra Medium.
+  - Delegated investigation uses GPT-6 Luna Max.
+  - Delegated implementation uses GPT-6.3 Astra Medium.
+  - Ordinary independent review uses GPT-6.1 Sol High.
+  - High-risk independent review, including every review required by `CODING_STANDARDS.md`,
+    uses GPT-6.3 Astra High.
+- If the selected combination is unavailable, reuse a fallback authorized for that role.
+  Otherwise pause that delegation and ask the user to choose a supported model and effort
+  or direct execution where permitted. Recommend an option based on available evidence.
+  Continue unrelated authorized work while awaiting a choice.
+- Follow the fresh-context requirements in `CODING_STANDARDS.md` for independent reviews.
 - Include the task, model, and effort in subagent names where supported, or disclose them before
   launch. Also disclose the chosen context: self-contained handoff, selected history, or full
   history. Follow `CODING_STANDARDS.md` for context choice and tool compatibility. Distinguish

@@ -36,7 +36,7 @@ with another playbook that manages the same shared guidance paths or skill names
 savings. Use `implement` for agreed plans, material design decisions, coordinated behavior changes,
 or identified risks requiring staged execution. Clear, routine changes use direct execution.
 `CODING_STANDARDS.md` defines review requirements for both paths. `auto-review` supports self-review or a check
-by an existing agent who did not author the change; it does not itself launch a subagent.
+by a non-author with fresh context. The skill does not launch reviewers.
 It checks scope, correctness, and acceptance for the orchestrator; `agent-review` provides full PR and branch reviews for human readers. Scope limits
 apply to every change: consider deletion and existing functionality before adding code, and leave optional
 improvements out. Routine process stays internal; report results and material exceptions. These
@@ -44,6 +44,9 @@ are agent instructions, not installer-enforced controls.
 
 `CODING_STANDARDS.md` applies concise, durable writing to comments, repository docs, and
 second-brain entries. Passing verification can be reused while its relevant inputs remain current.
+
+The [GitHub posting policy](CODING_STANDARDS.md#github-posting) requires a disclosure on
+each authorized post, comment, reply and review decision. Drafting grants no permission to post.
 
 Before delegating, choose a self-contained handoff, selected history, or full history under
 the coding standards' Delegation context rules. Check that the tool supports that context with

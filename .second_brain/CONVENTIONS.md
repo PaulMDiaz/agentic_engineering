@@ -51,8 +51,8 @@ Sources: `AGENTS.md`, `AGENTS.local.md`, `CODING_STANDARDS.md`, `skills/implemen
 - `CODING_STANDARDS.md` defines independent-review triggers by changes to authorization, credentials,
   trust boundaries, stored-data formats, destructive writes, shared-interface behavior for
   identified callers, and the safeguard rules. Ordinary work permits self-review or focused
-  validation as specified there. Reuse an existing non-author when independence is required;
-  do not require both kinds of review. Preparation and reviewer requests do not expand scope.
+  validation as specified there. Independent reviewers need fresh context and must be non-authors.
+  One qualifying review is sufficient. Preparation and reviewer requests do not expand scope.
 - Scope limits apply regardless of review requirements. Consider deletion and suitable existing
   functionality before adding code; routine reasoning does not require a narrated artifact.
   Coding standards preserve precise types and existing model conventions without authorizing
@@ -65,6 +65,8 @@ Sources: `AGENTS.md`, `AGENTS.local.md`, `CODING_STANDARDS.md`, `skills/implemen
   required independent review remains pending; self-review cannot satisfy it.
 - Existing authorization carries forward and still-valid verification can be reused under
   `CODING_STANDARDS.md`. Handoffs scale to the task.
+- The GitHub posting policy in `CODING_STANDARDS.md` applies to each authorized post,
+  including individual replies and review decisions. It grants no posting permission.
 - PR triage uses the specified checklist directory or repository-local `tmp/`, retains progress
   and valid response drafts, and permits already-authorized follow-up after its triage phase.
 - `CODING_STANDARDS.md` owns Test quality rules. `implement` uses `test-audit` authoring

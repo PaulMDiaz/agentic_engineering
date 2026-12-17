@@ -176,8 +176,10 @@ these consequences rather than assuming them. Honor stricter user or repository 
 
 For ordinary implementation, the author can run `auto-review`; small, reversible edits may
 finish with focused validation. When independence is required, use a reviewer who did not author
-the change. Reuse an eligible existing agent before launching another: the orchestrator can
-review a worker's change if it did not author it. Planning or supplying requirements alone does
+the change. Reuse a non-author only when their context is fresh for this change.
+Otherwise start a reviewer without conversation history. Supply the requirements, diff,
+relevant guidance and validation results. Withhold the author's reasoning and conclusions
+until the reviewer forms an independent assessment. Planning or supplying requirements alone does
 not make it the author. Do not require both self-review and independent review of the same change.
 
 If required independent review is unavailable or incomplete, report it as pending rather than
@@ -201,6 +203,25 @@ an agent; review requirements do not override a no-subagents instruction.
 - Never ask for broad permissions when narrow ones suffice.
 - Carry authorization for routine execution steps within the user's stated scope. Ask about unresolved decisions only when they materially affect the result; preserve explicit permission requirements, destructive-action safeguards, and Git boundaries.
 - Continue already-authorized preparation that does not depend on a pending decision or approval; ask necessary clarifying questions promptly and do not perform work dependent on the unresolved choice.
+
+## GitHub posting
+
+For any authorized GitHub post on the user's behalf, with or without a skill, start
+the body with this italic line and a blank line:
+
+`*<model> posting on behalf of @<login>*`
+
+Apply it separately to issue and PR descriptions, discussions, reviews, and each comment and reply,
+including batched submissions. For approvals and requests for changes, include a review
+body even if it contains only the disclosure. Keep titles, commits and unpublished drafts
+unchanged. On edits to agent posts, keep one disclosure. Distinguish additions to
+human-authored text so the agent takes credit only for its contribution.
+
+Use the posting model's verified runtime name or `AI assistant` if unknown. Never infer
+it from preferences or the drafting agent. Verify the represented user's GitHub login
+through the posting account. If missing or ambiguous, confirm whom to credit before
+posting. Never publish placeholders. Attribution grants no permission to publish or
+submit a review decision.
 
 ## Dependencies
 
