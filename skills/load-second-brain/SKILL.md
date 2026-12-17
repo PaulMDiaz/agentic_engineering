@@ -1,6 +1,6 @@
 ---
 name: load-second-brain
-description: Load the .second_brain/ knowledge base ("second brain") for the current project to gain full context before working. Read when starting a non-trivial session, when the user mentions the second brain, or when you need project context like architecture, decisions, conventions, or deferred work.
+description: Load missing, relevant repository knowledge before non-trivial work or when asked for second-brain context. Reuse current context.
 ---
 
 # Load Second Brain
@@ -56,7 +56,7 @@ If `.second_brain/` truly doesn't exist, tell the user and suggest running the i
 ### Step 2: Read knowledge files by relevance
 
 For most non-trivial work, first identify which core files are relevant, then read any
-missing selected files in one parallel batch:
+missing selected files together where supported:
 
 | File | Purpose | Read when |
 | ------ | ------- | --------- |
@@ -72,7 +72,7 @@ Then read additional files only when they are relevant to the task:
 | CONVENTIONS.md | Editing code, docs, commands, skills, CI, or repo workflow |
 
 For broad, unfamiliar, architectural, or ambiguous work, read all available knowledge files
-in one parallel batch. For narrow tasks, stop once the loaded context is enough to work
+together where supported. For narrow tasks, stop once the loaded context is enough to work
 correctly.
 
 For a bounded task with a named file or symbol, do not read all of `CODE_POINTERS.md` by
@@ -80,9 +80,6 @@ default. Inspect the named code and focused tests first, then locate and read on
 relevant pointer section if it still materially reduces uncertainty.
 
 Skip any files that don't exist — the knowledge base may be partial.
-
-Implementation detail: attempt direct Read calls to each selected file path in parallel
-and treat "file not found" responses as missing files.
 
 ### Step 3: Run the lightweight conventions trust gate
 
@@ -129,12 +126,7 @@ With the knowledge base loaded:
 
 ## Guidelines
 
-- **Batch reads**: Read selected files in parallel, never sequentially — minimizes latency.
-- **Load enough, then stop**: Use the smallest context set that materially improves correctness.
-- **Reuse before reading**: Do not reload context already available and still current in
-  this task merely because another instruction mentions the second brain.
-- **Direct source first**: A named file or symbol and focused tests are sufficient for a
-  bounded read-only task unless location, scope, or contract remains unclear.
+- Batch independent reads where supported. Use sequential reads for dependencies or tool limits.
 - **Trust before use**: Treat missing source annotations or an overdue audit date as
   visible audit debt, not as permission to assume the claims are current.
 - **Don't parrot back**: The user wrote these files. Don't summarize them back unprompted.

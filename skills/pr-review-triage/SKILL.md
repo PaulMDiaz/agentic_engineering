@@ -196,6 +196,11 @@ When applying responses later:
 
 - Reply to human review threads/comments only.
 - Use the corrected, evidence-verified checklist response text.
+- Apply the GitHub posting rules in Agentic Engineering's `CODING_STANDARDS.md` to each authorized
+  reply at publication time. Keep the checklist drafts unchanged. If the policy is
+  not loaded, locate the Agentic Engineering root via the mirror's `.agentic-engineering-skill-source` or two
+  levels above the resolved skill directory. If unavailable, withhold publication
+  and report the missing policy.
 - Keep replies concise and tied to actual changes.
 - Include the GitHub issue link for issue-worthy deferred work. If the repository uses
   `DEFERRED.md`, keep the entry in its established format and reference the same issue there.
@@ -207,6 +212,7 @@ For many thread replies, batch GraphQL mutations conservatively to avoid GitHub 
 
 - Count replies authored by the current GitHub user.
 - Compare intended reply targets with actual `in_reply_to_id` values or thread replies.
+- Verify the disclosure on every published reply.
 - Delete accidental duplicate replies if they occur.
 
 For post-reply consistency audits, compare the checklist and published replies with the

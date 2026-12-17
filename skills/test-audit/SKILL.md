@@ -15,8 +15,9 @@ do not locate the section, resolve the Agentic Engineering source that supplied 
 - Read that root's `CODING_STANDARDS.md` Test quality section. Verify the file and section exist;
   do not assume the target project's working directory is the Agentic Engineering root.
 
-The checklist stays in the standards rather than a second copy bundled with this skill.
-If neither route supplies it, report the quality assessment as incomplete and identify the
+Follow the Test quality section's required checklist link relative to the standards file
+that declares it. Reuse current rules and checklist evidence. If the section or a required
+reference cannot be resolved through either route, report the quality assessment as incomplete and identify the
 missing source. Continue independent inspection under project conventions, but do not claim
 the authoring gate passed or remove tests under this skill without the shared rules.
 Explicit user and project instructions still govern the task. Read scoped instructions before

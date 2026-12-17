@@ -7,32 +7,11 @@ description: Determine and run the local CI-equivalent checks for the current re
 
 Determine and run the local CI-equivalent checks for the current repo, then report the outcome in a structured, merge-useful format.
 
-## When to Use
-
-Use this skill when the user asks to:
-- "check CI"
-- "verify CI"
-- "run CI locally"
-- "reproduce CI"
-- "see if this branch/PR is green"
-- "do a full CI check"
-
-Pair naturally with `agent-review` when the user asks to both review code and verify CI.
-
-## Core Principles
-
-- Prefer **exact workflow-derived checks** when the repo defines them clearly.
-- If exact local parity is not practical, fall back to the **closest useful local equivalent**.
-- Prefer **repo evidence** over generic language/tool assumptions.
-- Do **not stop on first failure** when later checks are still practical and interpretable. If a failure makes later checks invalid or impossible to interpret, mark them as not run and explain why.
-- Default to **changed-files-oriented verification** when the user's request is generic (for example: "check CI" or "verify CI").
-- If the user explicitly says **"full CI check"** or **"check full CI"**, run the full repo CI-equivalent path.
-
 ## Process
 
 ### Step 1: Determine intended scope from the request
 
-Interpret user intent first:
+For a combined code review and CI request, also follow `agent-review`.
 
 - Generic requests like **"check CI"** / **"verify CI"** → default to **changed-files-oriented** verification when the repo/workflow supports that interpretation.
 - Explicit requests like **"full CI check"** / **"check full CI"** → run the **whole repo** CI-equivalent path.
@@ -80,7 +59,7 @@ Be explicit in the final output about whether the result is:
 
 Run the derived commands in the same order the workflow implies.
 
-Do not stop on first failure unless a later command literally cannot run because of a missing prerequisite. When that happens, report later checks as not run and explain why.
+After a failure, continue independent checks. Mark blocked or uninterpretable checks as not run and explain the dependency.
 
 ### Step 6: Report in the required structure
 
@@ -176,93 +155,4 @@ Use **⚠️ Partial / uncertain local CI verification** when:
 - If GitHub Actions is red but local CI is green, note that this may indicate workflow mismatch, environment drift, or provider-specific issues.
 - This skill checks and reports CI state; it does not modify code or fix failures unless the user explicitly asks.
 
-## Examples
-
-### If everything passes
-
-```md
-## CI Check
-
-**Status:** ✅ Green (exact)
-**Scope:** changed files
-**Parity:** exact workflow-derived
-
-### Evidence Used
-- `.github/workflows/ci.yml`
-- `pyproject.toml`
-
-### Checks Run
-1. `ruff check .`
-2. `ruff format --check .`
-3. `mypy osint_agent/`
-4. `pytest tests/ -q -m "not integration"`
-
-### Results
-- `ruff check .` — ✅ Passed
-- `ruff format --check .` — ✅ Passed
-- `mypy osint_agent/` — ✅ Passed
-- `pytest tests/ -q -m "not integration"` — ✅ Passed
-
-### Summary
-Local CI-equivalent checks are green.
-```
-
-### If some checks fail
-
-```md
-## CI Check
-
-**Status:** ❌ Failing
-**Scope:** full repo
-**Parity:** exact workflow-derived
-
-### Evidence Used
-- `.github/workflows/ci.yml`
-- `pyproject.toml`
-
-### Checks Run
-1. `ruff check .`
-2. `ruff format --check .`
-3. `mypy osint_agent/`
-4. `pytest tests/ -q -m "not integration"`
-
-### Results
-- `ruff check .` — ✅ Passed
-- `ruff format --check .` — ❌ Failed
-- `mypy osint_agent/` — ✅ Passed
-- `pytest tests/ -q -m "not integration"` — ✅ Passed
-
-### Failures
-#### 1. `ruff format --check .`
-**What failed:** formatting drift in changed files
-
-**Why it matters:** the branch does not match the repo's formatting gate
-
-**Suggested fix:** run `ruff format` on the reported files and rerun the check
-
-### Summary
-Exact local CI is failing because formatting is not clean.
-```
-
-### If CI can only be inferred partially
-
-```md
-## CI Check
-
-**Status:** ⚠️ Partial / uncertain local CI verification
-**Scope:** changed files
-**Parity:** closest useful local equivalent
-
-### Evidence Used
-- `.github/workflows/ci.yml`
-- `README.md`
-
-### Checks Run
-1. `pytest`
-
-### Results
-- `pytest` — ✅ Passed
-
-### Summary
-Partial local verification only; exact workflow parity could not be reproduced confidently.
-```
+See [sample reports](EXAMPLES.md) if the output format is unclear.

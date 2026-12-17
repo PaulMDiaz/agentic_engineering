@@ -278,7 +278,15 @@ test_agent_review_requires_validated_synthesis() {
   assert_file_contains \
     "$agent_review" \
     'provide its **Implementation location**' \
-    'inline review should require an implementation location without a PR anchor'
+    'local findings should identify the implementation without a GitHub anchor'
+  assert_file_contains \
+    "$agent_review" \
+    'PR-ready Markdown' \
+    'branch and PR reviews should use the same comment format by default'
+  assert_file_contains \
+    "$agent_review" \
+    'Post only findings the user explicitly authorizes' \
+    'a review request alone must not authorize publication'
   assert_file_contains \
     "$agent_review" \
     'refresh the existing human feedback' \
@@ -303,10 +311,21 @@ test_agent_review_requires_validated_synthesis() {
 
 test_github_posting_attribution() {
   local standards="$ROOT_DIR/CODING_STANDARDS.md"
+  local skill
   assert_file_contains "$standards" '<model> posting on behalf of @<login>' \
-    'GitHub posts must identify the assistant and represented user'
+    'GitHub posts must identify the agent and represented user across workflows'
   assert_file_contains "$standards" 'each comment and reply' \
-    'a review disclosure cannot cover an entire batch of replies'
+    'a single review disclosure must not cover a batch of comments or replies'
+  assert_file_contains "$standards" 'approvals and requests for changes' \
+    'review decisions need a disclosure even without other review text'
+  for skill in agent-review pr-review-triage; do
+    assert_file_contains "$ROOT_DIR/skills/$skill/SKILL.md" 'GitHub posting' \
+      "$skill should apply the shared posting policy"
+    assert_file_contains "$ROOT_DIR/skills/$skill/SKILL.md" '.agentic-engineering-skill-source' \
+      "$skill should locate shared policy in a skills-only mirror"
+    assert_file_contains "$ROOT_DIR/skills/$skill/SKILL.md" 'withhold publication' \
+      "$skill should keep drafts private when attribution rules are unavailable"
+  done
 }
 
 test_init_second_brain_adopts_existing_knowledge() {

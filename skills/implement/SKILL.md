@@ -5,68 +5,32 @@ description: Execute a user-supplied or approved implementation plan, or coordin
 
 # Implement Skill
 
-Approach non-trivial coding tasks methodically. Think before coding, keep scope tight, and verify before handoff.
+Use this workflow for approved plans, material design decisions, coordination across
+behavior boundaries, staged risk management, or explicit requests. Handle routine changes
+directly under the same scope and review rules.
 
-## When to Use
+Bounded workers follow their assigned paths, constraints, acceptance criteria and checks.
+Self-review when assigned. Return results without delegating or claiming final acceptance.
 
-Use this skill when:
-- executing an established implementation plan supplied or approved by the user
-- a material design decision or coordination across behavior boundaries is needed
-- execution must be staged to manage an identified risk
-- the user explicitly requests it
+### 1. Load relevant context
 
-Work directly when the change has a clear approach and can be completed with focused verification.
-File count, task duration, and the need for tests do not by themselves justify this skill.
-An agent-created routine to-do list is not an established implementation plan. Direct work still
-follows the coding standards' scope, verification, and independent-review requirements.
+Apply the current `CODING_STANDARDS.md`. Read it if missing or stale.
+Follow repository policy and use `load-second-brain` only to load missing relevant context.
 
-## Process
+### 2. Define the task
 
-When this skill is assigned to a bounded worker, plan within the supplied assignment as needed
-and follow its paths, criteria, constraints, and validation. Do not expand the scope or delegate
-further work. Perform self-review when assigned and return the result without launching a reviewer or obtaining
-final acceptance. The orchestrator retains resolution and acceptance.
-
-### 1. Load relevant repo context
-- Read `CODING_STANDARDS.md`
-- If the repo has a `.second_brain/` directory and the relevant context is not already loaded
-  and current in this task, check only the most relevant files before changing code:
-  - `DECISIONS.md` for prior trade-offs
-  - `CONVENTIONS.md` for repo-specific rules
-  - `CODE_POINTERS.md` when it helps locate files quickly
-- If the task is non-trivial and the repo uses a second brain, run or follow
-  `load-second-brain` only to load missing relevant context.
-
-### 2. Define the task precisely
-Derive acceptance criteria from the user's request and established affected contracts. Do not
-add speculative robustness, flexibility, or future use cases as requirements. Establish the
-necessary verification before editing.
-Apply the coding standards' scope and deletion-first rules whether working directly or delegating.
-Keep routine reasoning internal; explain material uncertainty or a proposed scope change.
-
-Treat acceptance criteria as exhaustive for the requested behavior while preserving established
-affected contracts unless the task explicitly changes them. Establish compatibility obligations
-from support policy, supported callers, persisted data contracts, or explicit requirements.
-Existing behavior alone does not justify legacy adapters, dual implementations, migration layers,
-or fallback paths. Resolve material uncertainty before breaking an established contract. Ask the
-user about scope, material unknowns, or required model choices when those block progress, and
-preserve separate permission or approval requirements.
+Apply the standards' Planning rules to the user request and established affected contracts.
+Check callers, support policy and persisted data before changing compatibility behavior.
+Resolve material scope or model choices with the user and retain all permission boundaries.
 
 ### 3. Plan proportionally
 When executing a supplied or approved plan, follow its agreed scope and sequence. Do not create
 a replacement plan or repeat settled decisions. Surface contradictions or new blockers instead.
 
-Plan only enough to guide the work. Share a short plan when coordination or a material choice
-benefits the user; do not produce a plan artifact merely to demonstrate compliance.
-
-The orchestrator owns the plan, acceptance criteria, resolution of findings, and final
-acceptance. Before assigning work, check for existing reusable functionality and identify the
-contract owner for each affected behavior.
-
-Choose direct execution or delegation based on useful work, not task size alone. Delegate a
-bounded assignment when it can progress alongside other work or materially reduces parent
-context after handoff costs. Keep small lookups and tightly coupled operational sequences with
-one executor. Do not split a sequential task into worker handoffs merely to satisfy a process.
+Share a short plan when it helps coordinate work or resolve a material choice.
+The orchestrator owns acceptance criteria, assignments, findings and final acceptance.
+Identify contract owners and reusable functionality first. Delegate only for useful
+independent progress or significant context savings. Keep coupled operations together.
 Before launching a worker or reviewer, follow the Delegation context rules in
 `CODING_STANDARDS.md` to choose sufficient context compatible with the tool contract and authorized
 model and effort. When delegating, supply owned paths, acceptance criteria, relevant evidence,
@@ -83,19 +47,8 @@ Use existing recovery mechanisms where sufficient; this assessment does not auth
 additional infrastructure.
 
 ### 4. Implement incrementally
-- Follow existing repo patterns before introducing new ones
-- Prefer the smallest correct change that solves the task
-- Avoid speculative refactors or “while I’m here” cleanup
-- If you notice refactoring opportunities, flag them instead of silently expanding scope
-- Write tests in the same work context when the task warrants them
-- Handle only edge cases and error paths required by an acceptance criterion or affected contract
-
-Stop and re-plan smaller if you catch yourself:
-- adding an abstraction, config layer, or framework the task did not ask for
-- designing for a use case that does not exist yet
-- writing a second implementation to keep the old logic alive
-- editing files unrelated to the task
-- using "add tests" as the reason to keep building
+Use the standards' scope, reuse and quality rules. Verify each increment against its
+acceptance criteria. Report unrelated problems separately.
 
 When adding or changing tests, use [test-audit](../test-audit/SKILL.md) in authoring mode
 within this step. Reuse the current acceptance criteria, contract evidence, and validation;
@@ -136,17 +89,9 @@ and outstanding review. Label the result awaiting review, not accepted. Self-rev
 independent check.
 
 ### 6. Close out
-Before handoff:
-- update existing docs only when the change affects documented public behavior, APIs, or workflows
-- check added or changed comments, docstrings, repository docs, and knowledge entries against the
-  coding standards' Comments and Durable Prose rules; remove session narration and unnecessary
-  explanation before review
-- perform source-aware second-brain maintenance if project knowledge or a declared
-  convention source changed; the user does not need to invoke that maintenance explicitly
-- accept the result only after the requested behavior, focused validation, and any required
-  independent review are complete; otherwise state what remains
-
-## Handoff
+Update affected public documentation and maintain durable knowledge under repository
+policy. Apply the standards' prose rules to changed text before review.
+Accept only after the requested behavior, validation and required review are complete.
 
 Report the result and relevant verification briefly. Explain failed checks, unresolved choices,
 material risks, or pending review when present. Do not narrate routine planning, delegation,

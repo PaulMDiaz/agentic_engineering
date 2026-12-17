@@ -37,7 +37,7 @@ Sources: `skills/*/SKILL.md`, `README.md`, `AGENTS.md`, `AGENTS.local.md`, `scri
   quotations, code, commands, schemas, logs, and user-supplied copy.
 
 ## Implementation and review
-Sources: `AGENTS.md`, `AGENTS.local.md`, `CODING_STANDARDS.md`, `skills/implement/SKILL.md`, `skills/agent-review/SKILL.md`, `skills/auto-review/SKILL.md`, `skills/pr-review-triage/SKILL.md`, `skills/test-audit/*.md`
+Sources: `AGENTS.md`, `AGENTS.local.md`, `CODING_STANDARDS.md`, `skills/implement/SKILL.md`, `skills/agent-review/*.md`, `skills/auto-review/SKILL.md`, `skills/pr-review-triage/SKILL.md`, `skills/test-audit/*.md`, `tests/skills.bash`
 
 - `AGENTS.local.md` owns model preferences, fallback authorization, and visible task, model,
   effort, and context disclosure. Delegation must justify its handoff costs through progress
@@ -58,7 +58,8 @@ Sources: `AGENTS.md`, `AGENTS.local.md`, `CODING_STANDARDS.md`, `skills/implemen
   Coding standards preserve precise types and existing model conventions without authorizing
   duplicate representations or unrelated design changes.
 - `auto-review` is self-contained for orchestrators; `agent-review` serves human PR and branch
-  reviews. Implementation review checks the smallest sufficient implementation, established
+  reviews with PR-ready comments. Only explicitly authorized findings may be posted.
+  Implementation review checks the smallest sufficient implementation, established
   contracts, correctness, and verification. Demonstrated scope excess blocks acceptance;
   hypothetical reuse and existing behavior alone do not justify abstractions or compatibility code.
 - Implementation reviewers return concise evidence and gaps without a full PR ledger or raw logs. A missing
@@ -72,8 +73,8 @@ Sources: `AGENTS.md`, `AGENTS.local.md`, `CODING_STANDARDS.md`, `skills/implemen
 - `CODING_STANDARDS.md` owns Test quality rules. `implement` uses `test-audit` authoring
   mode when adding or changing tests, reusing its existing context and verification.
 - `test-audit` resolves missing shared rules through its mirror source marker or source skill
-  path. An unavailable standards file or Test quality section leaves the assessment incomplete;
-  the skill does not carry a duplicate checklist.
+  path. Follow the required `skills/test-audit/QUALITY.md` link from the applicable standards.
+  Missing guidance leaves the assessment incomplete.
 - The authoring gate rejects low-value patterns without a named independent contract.
   Regression verification requires the intended failure before a fix and success afterward;
   blocked proof remains incomplete.
@@ -146,7 +147,7 @@ Sources: `.github/workflows/ci.yml`
 - CI runs shell tests, Markdown lint, link checking, and duplicate detection.
 
 ## Second-brain maintenance
-Sources: `AGENTS.md`, `CODING_STANDARDS.md`, `SECOND_BRAIN.md`, `docs/second-brain-hooks.md`, `skills/audit-second-brain/SKILL.md`, `skills/init-second-brain/SKILL.md`, `skills/load-second-brain/SKILL.md`, `skills/update-second-brain/SKILL.md`, normative repository policy
+Sources: `AGENTS.md`, `CODING_STANDARDS.md`, `SECOND_BRAIN.md`, `docs/second-brain-hooks.md`, `skills/audit-second-brain/SKILL.md`, `skills/init-second-brain/SKILL.md`, `skills/load-second-brain/SKILL.md`, `skills/update-second-brain/SKILL.md`, `skills/sync-second-brain/SKILL.md`, normative repository policy
 
 - Second-brain maintenance is agent-owned during change-producing work.
 - Load only missing relevant context and reuse context that remains current in the task.
@@ -159,6 +160,7 @@ Sources: `AGENTS.md`, `CODING_STANDARDS.md`, `SECOND_BRAIN.md`, `docs/second-bra
   portable guidance, and legacy `BACKLOG.md` content without discarding repository-owned
   knowledge.
 - Read-only work reports audit debt without modifying repository files.
+- Dedicated sync preserves existing worktrees and checks outgoing commits before pushing.
 - Scoped maintenance uses known task-owned changes and verifies current-state claims in deferred
   work. Source-verified factual corrections take priority while valid decision rationale remains.
 

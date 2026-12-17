@@ -37,7 +37,12 @@ savings. Use `implement` for agreed plans, material design decisions, coordinate
 or identified risks requiring staged execution. Clear, routine changes use direct execution.
 `CODING_STANDARDS.md` defines review requirements for both paths. `auto-review` supports self-review or a check
 by a non-author with fresh context. The skill does not launch reviewers.
-It checks scope, correctness, and acceptance for the orchestrator; `agent-review` provides full PR and branch reviews for human readers. Scope limits
+`agent-review` drafts numbered, PR-ready comments for both branches and PRs. Local findings
+use implementation locations when a changed line cannot be verified. Explicitly select the
+comments to post or authorize all findings. The agent rechecks the diff and existing feedback
+before posting. Review decisions require separate authorization.
+
+Scope limits
 apply to every change: consider deletion and existing functionality before adding code, and leave optional
 improvements out. Routine process stays internal; report results and material exceptions. These
 are agent instructions, not installer-enforced controls.
@@ -52,7 +57,7 @@ Before delegating, choose a self-contained handoff, selected history, or full hi
 the coding standards' Delegation context rules. Check that the tool supports that context with
 the authorized model and effort; inherited history does not establish cache or token-cost savings.
 
-The [Test quality rules](CODING_STANDARDS.md#test-quality) apply during test authoring and
+The [Test quality rules](CODING_STANDARDS.md#test-quality) and [required checklist](skills/test-audit/QUALITY.md) apply during test authoring and
 both review workflows. New or changed tests matching a junk pattern require a named independent
 contract or must be rewritten or omitted. Regression proof requires failure before the fix
 and success afterward; blocked proof remains incomplete. Removal requires complete candidate
