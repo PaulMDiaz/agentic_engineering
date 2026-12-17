@@ -59,6 +59,10 @@ Be explicit in the final output about whether the result is:
 
 Run the derived commands in the same order the workflow implies.
 
+Inspect relevant new warnings and annotations, including those on passing checks.
+Separate job status from the impact of each finding. Identify unavailable evidence
+and qualify the assessment when a warning could not be checked.
+
 After a failure, continue independent checks. Mark blocked or uninterpretable checks as not run and explain the dependency.
 
 ### Step 6: Report in the required structure

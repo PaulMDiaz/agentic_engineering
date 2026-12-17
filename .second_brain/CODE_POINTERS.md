@@ -17,6 +17,7 @@
 | What | Where |
 | --- | --- |
 | Delegation, model defaults, and visible launch settings | `AGENTS.local.md` |
+| Necessity checks and verification gaps | `CODING_STANDARDS.md:L98` |
 | Increment planning and acceptance gates | `skills/implement/SKILL.md` |
 | Human-facing PR review and evidence gates | `skills/agent-review/SKILL.md`, `skills/agent-review/FINDINGS.md` |
 | Bounded implementation review for orchestrators | `skills/auto-review/SKILL.md` |

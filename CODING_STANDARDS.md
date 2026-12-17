@@ -75,7 +75,6 @@ Satisfy these standards with the smallest clear change. They do not authorize un
 modernization, parallel representations, or speculative abstractions.
 
 - Read related files and understand the codebase before suggesting changes.
-- Check whether the codebase already solves the problem before writing new logic; reuse or extend it instead of creating a parallel implementation.
 - Do not import underscored/private helpers across module boundaries. First consider an existing public interface or keeping the caller within the defining module. Promote a helper to a shared internal API only when sharing is necessary for the task.
 - Name domain states, modes, and repeated behavior-bearing values using the smallest appropriate existing constant, enum, or literal type. Keep external API and schema keys at their use site when clearer. Do not introduce configuration or a constants module for a single local value without a concrete need.
 - Respect existing code style and patterns.
@@ -95,6 +94,24 @@ modernization, parallel representations, or speculative abstractions.
 - Before committing source, test, or build-configuration changes, run the repository's formatter **check** across the complete CI lint scope. Format only files changed by the task; report unrelated failures.
 - Before committing or handing off: run the most relevant validation for the change (lint/typecheck/tests/build). Run the full gate for broad, risky, or pre-merge work. If validation cannot run, say exactly why.
 - Reuse passing validation evidence only while the relevant code, configuration, and environment remain unchanged. Rerun checks affected by new changes, failures, unresolved concerns, or an explicit fresh-check request; always preserve required checks.
+
+### Necessity checks
+
+During implementation and review, compare new schemas (including generated ones) with
+existing models. Can they inherit validation and override only the differences?
+Compare each wrapper with a direct call. For custom conversions and defensive copies,
+trace where values are serialized, copied and protected from mutation. Check repository
+APIs and exact locked or installed dependency behavior, including options that bypass defaults.
+
+When reuse or deletion looks viable, compare the simplest alternative on representative
+inputs. Use caller and contract evidence when decisive. Otherwise run a focused
+experiment. Check output format, failure cases and state isolation against the
+contract. If a direct replacement falls short, test whether the existing API can
+handle the common case while custom code covers only the missing guarantees.
+
+During verification and review, inspect each relevant new CI or static-analysis finding,
+including annotations on passing checks. If evidence is unavailable, identify the
+unchecked behavior or warnings and qualify the conclusion.
 
 ## Test quality
 

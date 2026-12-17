@@ -42,10 +42,10 @@ use implementation locations when a changed line cannot be verified. Explicitly 
 comments to post or authorize all findings. The agent rechecks the diff and existing feedback
 before posting. Review decisions require separate authorization.
 
-Scope limits
-apply to every change: consider deletion and existing functionality before adding code, and leave optional
-improvements out. Routine process stays internal; report results and material exceptions. These
-are agent instructions, not installer-enforced controls.
+Use the [necessity checks](CODING_STANDARDS.md#necessity-checks) during implementation
+and review. Compare simpler alternatives against the actual contract, including partial
+reuse. Inspect relevant warnings even on passing checks and report any gaps in coverage.
+Keep optional improvements outside the change.
 
 `CODING_STANDARDS.md` applies concise, durable writing to comments, repository docs, and
 second-brain entries. Passing verification can be reused while its relevant inputs remain current.

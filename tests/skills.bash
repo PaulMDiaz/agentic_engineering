@@ -4,6 +4,18 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 . "$ROOT_DIR/tests/helpers/assert.sh"
 
+test_portable_content() {
+  local term
+  while IFS= read -r term; do
+    [[ -n "$term" ]] || continue
+    if git -C "$ROOT_DIR" grep -ilF -e "$term" --; then
+      fail 'tracked content contains an excluded term'
+    else
+      [[ $? == 1 ]] || fail 'could not scan tracked content'
+    fi
+  done <<< "${PORTABILITY_EXCLUSIONS:-}"
+}
+
 test_public_skill_inventory_is_complete() {
   for skill_dir in "$ROOT_DIR"/skills/*; do
     [ -d "$skill_dir" ] || continue
@@ -422,6 +434,7 @@ test_unslop_is_default_shared_guidance() {
     'unslop should preserve exact source material'
 }
 
+test_portable_content
 test_public_skill_inventory_is_complete
 test_second_brain_audit_contract_is_integrated
 test_second_brain_loading_reuses_current_context

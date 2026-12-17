@@ -11,6 +11,13 @@ Thanks for contributing to `agentic_engineering`.
 5. Wait for CI to pass before merge
 6. Prefer fixing docs/CI drift in the repo instead of hiding it in workflow ignores
 
+## Portability check
+
+Set `PORTABILITY_EXCLUSIONS` in the environment before running `bash tests/run` to
+check tracked content for private names or domains. Supply one literal per line.
+Matching ignores case. CI uses the same optional repository variable. Leave it unset
+to skip this check. Use only non-sensitive terms suitable for CI logs.
+
 ## Docs changes
 
 When behavior or workflow guidance changes:

@@ -194,7 +194,11 @@ Before applying reviewer responses later:
 
 When applying responses later:
 
-- Reply to human review threads/comments only.
+- Immediately before posting, refresh the PR head, target threads and existing replies.
+  Verify each selected reply against the current diff and discussion. Skip and report
+  stale, resolved, already answered or unverifiable targets. After an uncertain submission,
+  check whether it landed before retrying. Withhold retries if the outcome remains unclear.
+- Reply only to authorized human comments unless bot replies were explicitly requested.
 - Use the corrected, evidence-verified checklist response text.
 - Apply the GitHub posting rules in Agentic Engineering's `CODING_STANDARDS.md` to each authorized
   reply at publication time. Keep the checklist drafts unchanged. If the policy is
@@ -202,10 +206,9 @@ When applying responses later:
   levels above the resolved skill directory. If unavailable, withhold publication
   and report the missing policy.
 - Keep replies concise and tied to actual changes.
-- Include the GitHub issue link for issue-worthy deferred work. If the repository uses
-  `DEFERRED.md`, keep the entry in its established format and reference the same issue there.
-- Use the PR description's **Tracked follow-ups** section for relevant issue links.
-- Skip bots, informational rows, positive notes, duplicate no-response rows, and comments already answered.
+- Link existing issues for deferred work. Report proposed follow-up links for the PR
+  description. Creating issues or editing the description requires separate authorization.
+- Skip informational rows, positive notes and duplicate no-response rows.
 - Prefer replying in-thread over posting a new PR-level omnibus comment.
 
 For many thread replies, batch GraphQL mutations conservatively to avoid GitHub resource limits. Verify after posting:
@@ -213,7 +216,7 @@ For many thread replies, batch GraphQL mutations conservatively to avoid GitHub 
 - Count replies authored by the current GitHub user.
 - Compare intended reply targets with actual `in_reply_to_id` values or thread replies.
 - Verify the disclosure on every published reply.
-- Delete accidental duplicate replies if they occur.
+- Report accidental duplicate replies. Delete only with explicit authorization.
 
 For post-reply consistency audits, compare the checklist and published replies with the
 actual commit diffs and relevant validation evidence. Check claimed behavior, test counts,

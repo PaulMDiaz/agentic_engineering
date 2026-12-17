@@ -1,11 +1,11 @@
 ---
-last_full_audit: 2026-08-22
+last_full_audit: 2026-12-17
 ---
 
 # Conventions
 
 ## Repository purpose
-Sources: `README.md`, `.second_brain/ARCHITECTURE.md`, `CODING_STANDARDS.md`
+Sources: `README.md`, `.second_brain/ARCHITECTURE.md`, `.second_brain/DECISIONS.md`
 
 - Agentic Engineering is a reusable coding and agent-workflow playbook.
 - It remains independently installable and documents ownership behavior for each
@@ -13,12 +13,12 @@ Sources: `README.md`, `.second_brain/ARCHITECTURE.md`, `CODING_STANDARDS.md`
 - Do not add a runtime dependency on another playbook repository.
 
 ## Documentation
-Sources: `CODING_STANDARDS.md`, `AGENTS.md`, `AGENTS.local.md`, `CLAUDE.md`, `SECOND_BRAIN.md`, `README.md`, `docs/*.md`, normative repository policy
+Sources: `CODING_STANDARDS.md`, `AGENTS.md`, `AGENTS.local.md`, `CLAUDE.md`, `SECOND_BRAIN.md`, `README.md`, `docs/*.md`, `docs/**/*.md`, normative repository policy
 
 - `AGENTS.md` is repository-local, `AGENTS.local.md` is the portable shared-guidance
   template rendered by the installer, and `CLAUDE.md` is a compatibility shim to
   repository-local guidance.
-- Files under `docs/` use `summary` and `read_when` YAML front matter.
+- Markdown files under `docs/` use `summary` and `read_when` YAML front matter.
 - `CODING_STANDARDS.md` owns the plain-English, durable-prose rules for changed comments,
   documentation, and knowledge entries; preserve necessary evidence and technical detail.
 - The marked `SECOND_BRAIN.md` portable baseline remains self-contained and
@@ -37,7 +37,7 @@ Sources: `skills/*/SKILL.md`, `README.md`, `AGENTS.md`, `AGENTS.local.md`, `scri
   quotations, code, commands, schemas, logs, and user-supplied copy.
 
 ## Implementation and review
-Sources: `AGENTS.md`, `AGENTS.local.md`, `CODING_STANDARDS.md`, `skills/implement/SKILL.md`, `skills/agent-review/*.md`, `skills/auto-review/SKILL.md`, `skills/pr-review-triage/SKILL.md`, `skills/test-audit/*.md`, `tests/skills.bash`
+Sources: `AGENTS.md`, `AGENTS.local.md`, `CODING_STANDARDS.md`, `skills/implement/SKILL.md`, `skills/check-ci/SKILL.md`, `skills/agent-review/*.md`, `skills/auto-review/SKILL.md`, `skills/pr-review-triage/SKILL.md`, `skills/test-audit/*.md`, `tests/skills.bash`
 
 - `AGENTS.local.md` owns model preferences, fallback authorization, and visible task, model,
   effort, and context disclosure. Delegation must justify its handoff costs through progress
@@ -53,8 +53,10 @@ Sources: `AGENTS.md`, `AGENTS.local.md`, `CODING_STANDARDS.md`, `skills/implemen
   identified callers, and the safeguard rules. Ordinary work permits self-review or focused
   validation as specified there. Independent reviewers need fresh context and must be non-authors.
   One qualifying review is sufficient. Preparation and reviewer requests do not expand scope.
-- Scope limits apply regardless of review requirements. Consider deletion and suitable existing
-  functionality before adding code; routine reasoning does not require a narrated artifact.
+- Implementation and review compare deletion, direct calls and partial reuse against
+  required behavior. Skills can locate shared checks via the mirror marker or resolved
+  skill path. Check relevant CI annotations even when jobs pass. Disclose
+  unchecked behavior before drawing conclusions.
   Coding standards preserve precise types and existing model conventions without authorizing
   duplicate representations or unrelated design changes.
 - `auto-review` is self-contained for orchestrators; `agent-review` serves human PR and branch
@@ -94,7 +96,8 @@ Sources: `AGENTS.md`, `AGENTS.local.md`, `CODING_STANDARDS.md`, `skills/implemen
 - `test-audit` remediation batches follow one production owner or contract, remove obsolete
   test support, and prefer net-negative production LOC without sacrificing distinct coverage.
 - Reviewer-response commit attributions require actual diff evidence for each claimed change.
-  Checklist drafts are verified before use; consistency audits check commit/file references
+  Refresh reply targets before posting. Duplicate deletion needs explicit authorization.
+  Checklist drafts are verified before use. Consistency audits check commit/file references
   and distinguish initial review findings from unresolved findings.
 
 ## Workstation synchronization
@@ -108,16 +111,17 @@ Sources: `scripts/install`, `scripts/uninstall`, `docs/workstation-setup.md`, `t
 - Codex synchronization treats same-name skill directories as replaceable, including
   unmarked directories. Codex uninstall and stale cleanup remove only mirrors marked as
   Agentic-managed.
-- Every sync surface no-ops when its agent home directory is absent.
+- The installer skips agents whose home directory is absent. Uninstall still checks
+  for owned Cursor workspace guidance.
 - The installer renders `AGENTS.local.md` with its resolved checkout root into managed
   guidance files for Cursor, Codex, and Claude Code; root `AGENTS.md` remains
   repository-local.
 - Shared guidance requires one explicit `scripts/install --with-agents` enrollment. The
   clone records that choice in local Git configuration, and later plain installs honor it.
-- Guidance destinations are Cursor's development-folder `AGENTS.md`, `~/.codex/AGENTS.md`,
-  and `~/.claude/CLAUDE.md`. Claude Code reads user-level `CLAUDE.md`, not `AGENTS.md`.
-- The development folder is derived from the clone's parent directory, never a hardcoded
-  path, and is skipped when it is the account home.
+- The installer renders workspace `AGENTS.md` for Cursor, user-level `AGENTS.md` for
+  Codex and user-level `CLAUDE.md` for Claude Code.
+- Cursor defaults to the clone's parent directory. `AGENTIC_ENGINEERING_CURSOR_AGENTS_ROOT`
+  overrides it. Installation skips workspace guidance at the account home.
 - Guidance sync migrates legacy links this repository owns, claims empty placeholder files,
   and transfers files with an Agentic Engineering ownership marker from an older checkout.
   It preserves user-owned regular files and foreign links.
@@ -139,12 +143,13 @@ Sources: `CODING_STANDARDS.md`, `scripts/*`, `tests/run`, `tests/*.bash`, `tests
 - Run shell syntax checks and the full test runner before handoff.
 
 ## Continuous integration
-Sources: `.github/workflows/ci.yml`
+Sources: `.github/workflows/ci.yml`, `tests/skills.bash`
 
 - CI runs for pushes and pull requests targeting `main` or `dev`, and supports manual
   dispatch.
 - Checkout actions use an immutable reviewed commit and do not persist credentials.
 - CI runs shell tests, Markdown lint, link checking, and duplicate detection.
+  The skill tests scan tracked content when `PORTABILITY_EXCLUSIONS` is set.
 
 ## Second-brain maintenance
 Sources: `AGENTS.md`, `CODING_STANDARDS.md`, `SECOND_BRAIN.md`, `docs/second-brain-hooks.md`, `skills/audit-second-brain/SKILL.md`, `skills/init-second-brain/SKILL.md`, `skills/load-second-brain/SKILL.md`, `skills/update-second-brain/SKILL.md`, `skills/sync-second-brain/SKILL.md`, normative repository policy
@@ -165,7 +170,7 @@ Sources: `AGENTS.md`, `CODING_STANDARDS.md`, `SECOND_BRAIN.md`, `docs/second-bra
   work. Source-verified factual corrections take priority while valid decision rationale remains.
 
 ## Excluded content
-Sources: `README.md`, `AGENTS.md`, `skills/*/SKILL.md`, normative repository policy
+Sources: `README.md`, `AGENTS.md`, `SECOND_BRAIN.md`, `skills/*/SKILL.md`, normative repository policy
 
 - Do not add organization-specific systems, credentials, external work-tracking workflows,
   or private workstation assumptions to this repository.

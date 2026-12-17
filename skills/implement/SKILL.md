@@ -14,7 +14,10 @@ Self-review when assigned. Return results without delegating or claiming final a
 
 ### 1. Load relevant context
 
-Apply the current `CODING_STANDARDS.md`. Read it if missing or stale.
+Apply current project standards. If shared guidance is missing, resolve
+`CODING_STANDARDS.md` via the adjacent `.agentic-engineering-skill-source` root or
+two levels above the resolved skill directory. Preserve project rules. Report any
+unavailable required checks as incomplete.
 Follow repository policy and use `load-second-brain` only to load missing relevant context.
 
 ### 2. Define the task
@@ -47,8 +50,9 @@ Use existing recovery mechanisms where sufficient; this assessment does not auth
 additional infrastructure.
 
 ### 4. Implement incrementally
-Use the standards' scope, reuse and quality rules. Verify each increment against its
-acceptance criteria. Report unrelated problems separately.
+Apply the standards' Necessity checks while choosing the implementation. Verify each
+increment against its acceptance criteria. Resolve supported in-scope simplifications
+before handoff and recheck affected contracts. Report unrelated problems separately.
 
 When adding or changing tests, use [test-audit](../test-audit/SKILL.md) in authoring mode
 within this step. Reuse the current acceptance criteria, contract evidence, and validation;

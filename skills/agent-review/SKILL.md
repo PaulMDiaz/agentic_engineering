@@ -39,7 +39,7 @@ Maintain one parent-owned ledger while reviewing. Each candidate must record and
 | Contract owner | This repository, a dependency, or a consuming system |
 | Existing coverage | Which layer tests the behavior and what failure remains uncovered |
 | Existing feedback | Matching reviewer thread, verified absence, or disclosure that feedback was unavailable or outside scope |
-| Finding type | Confirmed defect, conditional defect, design decision, clarification, future work, or informational |
+| Finding type | One of the types defined under Finding types and severity |
 | Severity | Assigned only after evidence and impact are established |
 | Comment anchor | A verified changed PR line when available. Otherwise omit the anchor. |
 | Implementation location | Fix location, recorded separately when it is unchanged code |
@@ -129,6 +129,7 @@ Return links to posted comments and identify any skipped or failed items.
 - **Design decision** — A product or architecture choice must be resolved before judging behavior.
 - **Clarification** — Missing context prevents a reliable conclusion.
 - **Future work** — Valuable but intentionally outside the reviewed change.
+- **Maintainability** — Avoidable complexity or duplication with a verified simpler alternative.
 - **Informational** — Useful context that needs no action.
 
 - `[HIGH]` — Bug, data loss risk, silent failure, security issue, blocks operation
@@ -141,13 +142,13 @@ clearer:
 - Blocking confirmed defects
 - Other confirmed defects
 - Decisions or clarifications needed
-- Non-blocking improvements
+- Maintainability and other non-blocking improvements
 - Pre-existing/follow-up observations
 
 End with a **Summary** generated from the final ledger: total findings by severity and
-type, overall quality assessment, and merge readiness. If there are no findings, explicitly say
-so and still include the Summary section. Do not infer merge readiness from an empty findings
-list alone.
+type, overall quality assessment, and merge readiness. Name any incomplete necessity checks
+or unexamined warnings and limit conclusions to verified coverage. If no findings were
+confirmed, say so in the summary. An empty list alone does not establish merge readiness.
 
 ### Final-Delivery Gate
 
@@ -211,8 +212,9 @@ Check the diff against those applicable coding standards. Common violations to w
   - Source-specific rules must live in explicit configuration, not generic workflow code.
   Search the changed files and their direct callers for duplicate literals before classifying a value as local.
 
-If neither `CODING_STANDARDS.md` nor relevant fallback conventions are available, skip
-standards-specific checks. Do not invent repository rules.
+If Necessity checks are missing, read that section of `CODING_STANDARDS.md` from the
+root named by the adjacent `.agentic-engineering-skill-source` marker or two levels
+above the resolved skill directory. Preserve project rules and disclose missing checks.
 
 ### Security
 - Secrets or credentials in code (not env vars)
@@ -234,8 +236,10 @@ standards-specific checks. Do not invent repository rules.
 - Startup failures that don't surface clearly
 
 ### Code Duplication & Refactoring Opportunities
-Suggest a refactor only when it fits the current contracts or acceptance criteria and addresses
-demonstrated complexity. Do not propose speculative abstractions.
+Independently apply the standards' Necessity checks to the diff. Report demonstrated
+maintenance costs as findings even when tests, lint and type checks pass. Show what
+can be removed or reused and the evidence that behavior survives. Keep comparisons
+read-only and avoid speculative abstractions.
 
 - Repeated logic that could be a shared function when reuse fits the current contracts
 - Inline constants that should be named for a current behavior-bearing contract

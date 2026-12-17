@@ -24,6 +24,8 @@ jobs:
         run: bash -n scripts/install scripts/uninstall tests/run tests/*.bash tests/helpers/*.sh skills/audit-second-brain/scripts/validate_portable_template.sh
 
       - name: Run shell script tests
+        env:
+          PORTABILITY_EXCLUSIONS: ${{ vars.PORTABILITY_EXCLUSIONS }}
         run: bash tests/run
 
   markdown-lint:

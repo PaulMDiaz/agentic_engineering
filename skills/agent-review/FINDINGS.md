@@ -5,7 +5,8 @@
 When an open PR can be resolved, use GitHub tooling to inspect it before drafting
 PR-ready findings. Collect metadata, base and head refs, changed files, review state,
 human inline and issue comments, review summaries, and thread resolution and outdated
-state where available. Treat bots as informational unless the user requests otherwise.
+state where available. Treat bot comments as informational by default. Still examine
+the underlying CI and static-analysis findings under the standards' Necessity checks.
 
 ```bash
 gh pr view <PR_NUMBER> --json number,title,state,isDraft,baseRefName,headRefName,files,reviews,comments,reviewDecision
@@ -29,8 +30,8 @@ Never present an unchanged line as an inline-comment anchor.
 
 Write each finding as a self-contained Markdown block without an outer code fence.
 Omit the comment anchor when unavailable. Include the implementation location when
-it differs from the anchor or replaces it. Omit severity for non-defects and include
-only applicable fields and supported fixes.
+it differs from the anchor or replaces it. Use severity for confirmed defects and
+verified maintainability findings only. Include only applicable fields and supported fixes.
 
 ````md
 **1. [SEVERITY] [FINDING TYPE] Short title**
